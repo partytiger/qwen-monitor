@@ -49,6 +49,17 @@ Zwei Nachträge auf Wunsch des Nutzers, beide deployed und geprüft:
 - Handbuch-HTML ergänzt (Seite 3), PDF neu gedruckt (584 KB) und auf odesseus deployed; Seite 3 visuell geprüft.
 - Ungeprüft: Darstellung auf sehr schmalen Handyscreens (Button + Abmelden im Header) – responsive Header-Bruchtest steht aus.
 
+## Nachtrag: GitHub-Publikation, README und Install-Skripte (25.12.)
+
+- **Repo**: `partytiger/qwen-monitor`, auf Wunsch des Nutzers von PRIVATE auf **PUBLIC** umgestellt; Initial-Commit `cb0f4cb` (20 Dateien), Secret-Scan vorher (keine Passwörter/Token/Keys im Inhalt).
+- **README.md**: Projektübersicht, ASCII-Architekturdiagramm, Sicherheit, Installations- und Betriebsteil; bewusst ohne interne IPs jenseits des öffentlichen Tailscale-Hostnamens.
+- **install.sh** (Root): Dashboard-Installer – Node-Check, interaktive Passworteingabe (`read -rs`, nie geloggt), scrypt-Hash via stdin-Pipe, ENV-Datei `~/.config/qwen-monitor/gate.env` (umask 077), Unit-Templating (`@USER@/@HOME@/@DIR@/@NODE@`), systemctl enable --now, is-active-/healthz-Prüfung, `--dry-run` mit maskierten Secrets.
+- **qwen-monitor.service** (Root): Unit-Vorlage mit Platzhaltern (aus der live installierten odesseus-Unit abgeleitet).
+- **proxy/install-proxy.sh + templatisierte proxy/qwen-logproxy.service**: Log-Proxy-Installer für die GPU-Maschine; Ports bleiben in proxy.mjs fest (8002→8001), daher keine Port-Optionen.
+- **Fehler gefunden und behoben**: (1) `\|`-Alternation im Maskierungs-sed war GNU-only → `sed -E` (macOS-BSD-sed gab sonst den Klartext-Hash im Dry-run aus); (2) install-proxy.sh-Zeile 4 war durch eine fremde CYODE-OCR-Einblendung ungültig (`bash -n`) → Datei neu geschrieben.
+- **Prüfungen**: `bash -n` für beide Skripte OK; Dry-run-Test (`scripts/test-install-sh`): Exit 0, Hash/Secret als `<generiert>` maskiert; Proxy-Dry-run Exit 0; Remote via `gh api`: install.sh und proxy/install-proxy.sh Mode **100755** (pCloud vergibt kein +x, Execute-Bit per `git update-index --chmod=+x` gesetzt), alle 6 Dateien auf main (`ab52ea7`).
+- **Ungeprüft**: echter Installationlauf mit systemd (nur Dry-run möglich, macOS hat kein systemctl); das Skript wurde nicht gegen eine frische Linux-Maschine getestet.
+
 ## Wissensbasis
 
 MemexOS: `wiki/sources/REAKTIVE-Benutzerhandbuch-als-PDF-Cyberpunk.md` (PDF-Pipeline) verwendet. Diese Zusammenfassung wird mit `save_to_memex` gespeichert.
