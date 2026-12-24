@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>QWEN 4.0 Operationskonsole · Handbuch</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #05070d; --panel: #0b111c; --panel2: #0e1522;
+    --cyan: #009db3; --cyan-bright: #00e5ff; --magenta: #e0266b;
+    --gold: #bd9648; --gold-bright: #e8c37a; --ink: #dce7f0; --dim: #7d8ea0;
+    --line: rgba(189,150,72,.35);
+  }
+  body { background: var(--bg); color: var(--ink); font-family: "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt; line-height: 1.55; }
+  .page { width: 210mm; height: 296mm; padding: 16mm 16mm 14mm; position: relative; overflow: hidden; page-break-after: always; background: var(--bg); }
+  .page::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px); }
+  .hud { position: absolute; width: 14mm; height: 14mm; border: 1px solid var(--line); }
+  .hud.tl { top: 6mm; left: 6mm; border-right: 0; border-bottom: 0; }
+  .hud.tr { top: 6mm; right: 6mm; border-left: 0; border-bottom: 0; }
+  .hud.bl { bottom: 6mm; left: 6mm; border-right: 0; border-top: 0; }
+  .hud.br { bottom: 6mm; right: 6mm; border-left: 0; border-top: 0; }
+  .pageno { position: absolute; bottom: 7mm; right: 16mm; font-family: Menlo, monospace; font-size: 7.5pt; color: var(--dim); letter-spacing: .15em; }
+  .footer-src { position: absolute; bottom: 7mm; left: 16mm; font-family: Menlo, monospace; font-size: 7pt; color: var(--dim); letter-spacing: .1em; }
+  .eyebrow { font-family: Menlo, monospace; font-size: 7.5pt; letter-spacing: .3em; text-transform: uppercase; color: var(--cyan-bright); margin-bottom: 4mm; }
+  h1 { font-size: 26pt; font-weight: 700; letter-spacing: -.01em; }
+  h1 .gold { color: var(--gold-bright); }
+  h2 { font-size: 15pt; font-weight: 700; margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 1px solid var(--line); }
+  h2 .num { font-family: Menlo, monospace; color: var(--magenta); font-size: 10pt; margin-right: 3mm; vertical-align: 2px; }
+  h3 { font-size: 11pt; color: var(--gold-bright); margin: 5mm 0 1.5mm; font-weight: 600; }
+  p { margin-bottom: 2.5mm; color: var(--ink); }
+  .dim { color: var(--dim); }
+  ul { margin: 0 0 3mm 5mm; }
+  li { margin-bottom: 1.5mm; }
+  code, .mono { font-family: Menlo, monospace; font-size: 9pt; color: var(--cyan-bright); }
+  .panel { background: var(--panel); border: 1px solid rgba(0,157,179,.25); padding: 4mm 5mm; margin: 3mm 0; position: relative; }
+  .panel::before, .panel::after { content: ""; position: absolute; width: 8px; height: 8px; border-color: var(--gold); border-style: solid; }
+  .panel::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+  .panel::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+  .panel h3 { margin-top: 0; }
+  .warn { border-color: rgba(224,38,107,.45); }
+  .warn h3 { color: var(--magenta); }
+  table { width: 100%; border-collapse: collapse; margin: 3mm 0; font-size: 9.5pt; }
+  th { text-align: left; font-family: Menlo, monospace; font-size: 7.5pt; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--line); padding: 1.5mm 2mm; }
+  td { border-bottom: 1px solid rgba(125,142,160,.15); padding: 1.8mm 2mm; vertical-align: top; }
+  td code { font-size: 8.5pt; }
+  .shot { width: 100%; display: block; border: 1px solid rgba(0,157,179,.3); margin: 2mm 0 1mm; }
+  .shot-cap { font-family: Menlo, monospace; font-size: 7.5pt; color: var(--dim); letter-spacing: .1em; margin-bottom: 3mm; }
+  .cover-mark { display: inline-block; width: 10mm; height: 10mm; transform: rotate(45deg); border: 1.5pt solid var(--gold); margin-bottom: 8mm; }
+  .live-pill { display: inline-block; font-family: Menlo, monospace; font-size: 8pt; letter-spacing: .25em; color: #05070d; background: var(--cyan-bright); padding: 1mm 3mm; margin-left: 3mm; vertical-align: 6px; }
+  .kv { display: flex; gap: 3mm; margin: 3mm 0; }
+  .kv > div { flex: 1; background: var(--panel2); border: 1px solid rgba(0,157,179,.2); padding: 3mm; }
+  .kv b { display: block; font-family: Menlo, monospace; font-size: 7pt; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); margin-bottom: 1mm; }
+</style>
+</head>
+<body>
+
+<!-- SEITE 1 · TITEL -->
+<div class="page">
+  <span class="hud tl"></span><span class="hud tr"></span><span class="hud bl"></span><span class="hud br"></span>
+  <div style="margin-top:45mm">
+    <span class="cover-mark"></span>
+    <div class="eyebrow">ASUS GX10 · QWEN 4.0 · LIVE-ÜBERWACHUNG</div>
+    <h1>Operations<span class="gold">konsole</span><span class="live-pill">LIVE</span></h1>
+    <p class="dim" style="margin-top:4mm; font-size:12pt">Benutzerhandbuch · qwen.raumkommander.at</p>
+  </div>
+  <div class="kv" style="margin-top:28mm">
+    <div><b>Zugang</b><span class="mono">qwen.raumkommander.at</span></div>
+    <div><b>Host</b><span class="mono">odesseus · Port 8702</span></div>
+    <div><b>Überwacht</b><span class="mono">Qwen 4.0 · ASUS GX10</span></div>
+  </div>
+  <p class="dim" style="position:absolute; bottom:16mm; left:16mm; font-family:Menlo,monospace; font-size:8pt">
+    STAND 24.12.2026 · LOGIN MIT BENUTZER <span style="color:var(--cyan-bright)">admin</span> + MASTER_ADMIN_PASSWORD (Schlüsselsafe, Gruppe logins)</p>
+  <div class="pageno">01 / 08</div>
+</div>
+
+<!-- SEITE 2 · ZUGANG & LOGIN -->
+<div class="page">
+  <span class="hud tl"></span><span class="hud tr"></span><span class="hud bl"></span><span class="hud br"></span>
+  <h2><span class="num">01</span>Zugang &amp; Anmeldung</h2>
+  <p>Die Konsole ist über Cloudflare erreichbar und nur mit Anmeldung nutzbar. anonymous Aufrufe werden zur Login-Seite geleitet; die API antwortet ohne Sitzung mit <code>401</code>.</p>
+  <img class="shot" src="login.png" alt="Login">
+  <div class="shot-cap">ABB. 1 · LOGIN-SEITE — „VERBINDUNG HERSTELLEN“</div>
+  <div class="panel">
+    <h3>Anmeldung</h3>
+    <ul>
+      <li>Benutzer: <code>admin</code> · Passwort: <code>MASTER_ADMIN_PASSWORD</code> (Schlüsselsafe, Gruppe <code>logins</code>; Abruf: <code>safe-admin copy MASTER_ADMIN_PASSWORD --group logins</code>)</li>
+      <li>Nach erfolgreichem Login gilt die Sitzung <b>12 Stunden</b> (signiertes HttpOnly-Cookie, <code>SameSite=Lax</code>, <code>Secure</code>).</li>
+      <li>Sitzungen aller Geräte enden automatisch bei einer Passwort-Änderung im Safe-Workflow (der Hash steht im Cookie-Beleg).</li>
+    </ul>
+  </div>
+  <div class="panel warn">
+    <h3>Strafprotokoll</h3>
+    <p>5 Fehlversuche je IP in 15 Minuten sperren gestaffelt (15 min · 1 h · 6 h · 24 h); 20 Fehlversuche gesamt je 15 Minuten lösen einen 15-Minuten-Lockdown aus. Jeder Fehlversuch dauert zusätzlich 1,5 Sekunden. Alle Ereignisse werden als JSON-Zeile protokolliert (<code>login_fail</code>, <code>lockout</code>, <code>global_lockdown</code>, <code>login_ok</code>, <code>logout</code>).</p>
+  </div>
+  <div class="pageno">02 / 08</div>
+  <div class="footer-src">QWEN 4.0 · OPERATIONSKONSOLE</div>
+</div>
+
+<!-- SEITE 3 · DASHBOARD-ÜBERBLICK -->
+<div class="page">
+  <span class="hud tl"></span><span class="hud tr"></span><span class="hud bl"></span><span class="hud br"></span>
+  <h2><span class="num">02</span>Das Dashboard</h2>
+  <p>Nach der Anmeldung erscheint die Operationskonsole. Alle Werte aktualisieren sich automatisch alle <b>3 Sekunden</b>; die LIVE-Anzeige oben rechts und die Uhr im Header zeigen den laufenden Betrieb. Oben rechts lädt der Button <b>PDF-HANDBUCH</b> dieses Handbuch als PDF herunter (<code>/handbuch.pdf</code>, nur nach Anmeldung erreichbar); links im Header sitzt das GX10-Icon der Konsole.</p>
+  <img class="shot" src="dashboard.png" alt="Dashboard">
+  <div class="shot-cap">ABB. 2 · DASHBOARD — HERO (RAM FREI), KPI-REIHE, VERLÄUFE, CLIENTS &amp; API-FEED</div>
+  <div class="pageno">03 / 08</div>
+  <div class="footer-src">QWEN 4.0 · OPERATIONSKONSOLE</div>
+</div>
+
+<!-- SEITE 4 · PANEL-DETAILS 1 -->
+<div class="page">
+  <span class="hud tl"></span><span class="hud tr"></span><span class="hud bl"></span><span class="hud br"></span>
+  <h2><span class="num">03</span>Die Anzeigen im Detail</h2>
+  <div class="panel"><h3>Hero · RAM frei</h3>
+    <p>Die große goldene Zahl zeigt den freien Arbeitsspeicher des GX10 (aus <code>free -m</code> via SSH), darunter ein Balken mit dem Anteil am Gesamtspeicher (124 GB).</p></div>
+  <div class="panel"><h3>KPI-Reihe</h3>
+    <ul>
+      <li><b>Aktive Anfragen</b> — laufende Requests im vLLM-Scheduler (<code>vllm:num_requests_running</code>) plus Warteschlange.</li>
+      <li><b>Ausgabe tok/s</b> — Generierungs-Tempo, berechnet aus den Delta-Werten der Token-Zähler seit der letzten Abfrage.</li>
+      <li><b>KV-Cache</b> — Auslastung des Key-Value-Caches (<code>vllm:gpu_cache_usage_perc</code>); nahe 100 % heißt: Kontext speichere voll.</li>
+      <li><b>GPU</b> — Auslastung und Temperatur via <code>nvidia-smi</code> (Speicher-Feld bewusst ausgeblendet: Unified Memory meldet <code>[N/A]</code>).</li>
+    </ul></div>
+  <div class="panel"><h3>Verläufe</h3>
+    <p>Zwei Sparklines über die letzten ~30 Minuten: <b style="color:var(--cyan-bright)">Ausgabe tok/s</b> (Cyan) und <b style="color:var(--magenta)">RAM verfügbar</b> (Magenta). Hover zeigt Werte per Crosshair-Tooltip. Der Speicher hält 360 Messpunkte (alle 5 Sekunden).</p></div>
+  <div class="pageno">04 / 08</div>
+  <div class="footer-src">QWEN 4.0 · OPERATIONSKONSOLE</div>
+</div>
+
+<!-- SEITE 5 · PANEL-DETAILS 2 + LIMITIERUNG -->
+<div class="page">
+  <span class="hud tl"></span><span class="hud tr"></span><span class="hud bl"></span><span class="hud br"></span>
+  <h2><span class="num">04</span>Clients, API-Feed &amp; Systemleiste</h2>
+  <div class="panel"><h3>Clients im Tailnet</h3>
+    <p>Listet alle Tailscale-Peers mit IP-Adresse; <span style="color:var(--cyan-bright)">aktiv</span> = gerade verbunden. So sieht man, <i>welche Geräte</i> Zugang zum Tailnet (und damit zu Qwen) haben.</p></div>
+  <div class="panel"><h3>Letzte API-Aufrufe</h3>
+    <p>Die letzten Aufrufe an die vLLM-API (Zeit, Methode, Pfad, Status) aus dem Docker-Log des Modells – nützlich als „wer war gerade eben dran“.</p></div>
+  <div class="panel"><h3>Letzte Konversationen</h3>
+    <p>Eingabe/Ausgabe-Einzug: zeigt pro Anfrage die <b>letzte User-Nachricht</b> und die <b>Modellantwort</b>, je 400 Zeichen gekürzt, mit Zeit, Endpunkt, Status und Laufzeit. Quelle ist der Log-Proxy auf der GX10 (siehe Technik). Gelistet wird nur, was über den Serve-Endpunkt (127.0.0.1:8002) läuft.</p></div>
+  <div class="panel warn"><h3>Ehrliche Grenze: keine Client-IP pro Anfrage</h3>
+    <p>Der Traffic läuft über <b>Tailscale Serve</b> (Proxy auf 127.0.0.1), deshalb sieht vLLM nur die lokale Adresse – eine echte Client-IP <i>pro Anfrage</i> ist technisch nicht verfügbar. Dashboard und API-Feed sind die ehrliche Annäherung: Peers + Anfrage-Zähler + Aufruf-Log.</p></div>
+  <div class="panel"><h3>Systemleiste (unten)</h3>
+    <p>Dienst-Name des Modells, Status (online/fehler), Last, Kontextfenster (max. Token), Sammler-Status (vLLM/SSH) und Zeitpunkt der letzten Aktualisierung.</p></div>
+  <div class="pageno">05 / 08</div>
+  <div class="footer-src">QWEN 4.0 · OPERATIONSKONSOLE</div>
+</div>
+
+<!-- SEITE 6 · DATENQUELLEN -->
+<div class="page">
+  <span class="hud tl"></span><span class="hud tr"></span><span class="hud bl"></span><span class="hud br"></span>
+  <h2><span class="num">05</span>Datenquellen &amp; Aktualisierung</h2>
+  <table>
+    <tr><th>Wert</th><th>Quelle</th><th>Rhythmus</th></tr>
+    <tr><td>Anfragen, tok/s, KV-Cache, Modell</td><td><code>vLLM /metrics + /v1/models</code> via Tailscale Serve</td><td>5 s</td></tr>
+    <tr><td>RAM frei, Last</td><td><code>free -m</code> / <code>uptime</code> via SSH GX10</td><td>10 s</td></tr>
+    <tr><td>GPU Auslastung, Temp</td><td><code>nvidia-smi</code> via SSH GX10</td><td>10 s</td></tr>
+    <tr><td>Container-Name (Port 8001)</td><td><code>docker ps</code> via SSH GX10</td><td>10 s</td></tr>
+    <tr><td>Tailscale-Peers</td><td><code>tailscale status</code> via SSH GX10</td><td>10 s</td></tr>
+    <tr><td>API-Aufrufe</td><td><code>docker logs --since 3m</code> (Container-Log)</td><td>10 s</td></tr>
+    <tr><td>Konversations-Auszüge</td><td><code>tail ~/qwen-logproxy/conversations.jsonl</code> via SSH GX10 (Log-Proxy)</td><td>10 s</td></tr>
+  </table>
+  <div class="panel"><h3>Überwachtes Modell</h3>
+    <p><code>qwen4</code> = <b>Qwen/Qwen4-35B-A3B-FP8</b> im Container <code>qwen4-optimized-fixed</code> auf dem ASUS Ascent GX10 (vLLM, Port 8001, Kontextfenster 131 072 Token). Der Container-Name wird zur Laufzeit Dynamik erkannt (Port-Zuordnung 8001), nicht hart verdrahtet.</p></div>
+  <div class="panel"><h3>Verlauf</h3>
+    <p>Der Ringpuffer hält 360 Punkte (~30 Minuten) pro Messzyklus und übersteht keinen Dienst-Neustart (kein Datentrader – bewusst, es ist ein Live-Monitor).</p></div>
+  <div class="pageno">06 / 08</div>
+  <div class="footer-src">QWEN 4.0 · OPERATIONSKONSOLE</div>
+</div>
+
+<!-- SEITE 7 · FEHLERBEHEBUNG -->
+<div class="page">
+  <span class="hud tl"></span><span class="hud tr"></span><span class="hud bl"></span><span class="hud br"></span>
+  <h2><span class="num">06</span>Fehlerbehebung</h2>
+  <table>
+    <tr><th>Beobachtung</th><th>Bedeutung / Lösung</th></tr>
+    <tr><td>„Bad gateway 502“</td><td>Dienst gerade neu gestartet (sekundenlang) oder abgestürzt. Prüfen: <code>systemctl status qwen-monitor</code> auf odesseus, Log: <code>journalctl -u qwen-monitor -n 30</code>.</td></tr>
+    <tr><td>401 auf <code>/api/status</code></td><td>Sitzung abgelaufen oder Cookie gelöscht → neu anmelden.</td></tr>
+    <tr><td>429 „gesperrt bis …“</td><td>Strafprotokoll: zu viele Fehlversuche. Warten bis der genannte Zeitpunkt, sonst <code>journalctl</code> prüfen (fremde IP?).</td></tr>
+    <tr><td>KPIs „–“ / Sammler rot</td><td>vLLM oder SSH-Tracker melden Fehler: Systemleiste zeigt, welcher. GX10 erreichbar? <code>tailscale status</code>; Container läuft?</td></tr>
+    <tr><td>GPU-Speicher „[N/A]“</td><td>Erwartung: Unified Memory auf dem GX10 – kein Fehler.</td></tr>
+    <tr><td>Passwort geändert</td><td>Hash-Datei neu erzeugen (safe-admin-Pipeline) und <code>qwen-monitor</code> neu starten; alte Sitzungen enden automatisch.</td></tr>
+  </table>
+  <div class="panel warn"><h3>Wichtig bei Tunnel-Änderungen</h3>
+    <p>Der Cloudflare-Tunnel auf odesseus ist <b>geteilt</b> (alle Subdomains). Vor jedem Restart immer die Dienste danach stichprobenartig prüfen (z. B. <code>curl -sI https://bio.raumkommander.at/</code>).</p></div>
+  <div class="pageno">07 / 08</div>
+  <div class="footer-src">QWEN 4.0 · OPERATIONSKONSOLE</div>
+</div>
+
+<!-- SEITE 8 · TECHNIK & BETRIEB -->
+<div class="page">
+  <span class="hud tl"></span><span class="hud tr"></span><span class="hud bl"></span><span class="hud br"></span>
+  <h2><span class="num">07</span>Technik &amp; Betrieb</h2>
+  <table>
+    <tr><th>Posten</th><th>Wert</th></tr>
+    <tr><td>Rechner</td><td><code>odesseus</code> (192.168.1.53), Dienst <code>qwen-monitor.service</code> (systemd, User raumkommander)</td></tr>
+    <tr><td>Bindung</td><td>nur <code>127.0.0.1:8702</code> (Port im Port-Verzeichnis reserviert)</td></tr>
+    <tr><td>Code</td><td><code>~/qwen-monitor/gate.mjs</code> + <code>~/qwen-monitor/public/</code> (ohne Abhängigkeiten, nur Node)</td></tr>
+    <tr><td>Konfiguration</td><td><code>~/.config/qwen-monitor/gate.env</code> (Modus 600): Hash + Secret + Ziel-Adressen</td></tr>
+    <tr><td>SSH zum GX10</td><td>dedizierter Schlüssel <code>~/.ssh/qwen_monitor_ed25519</code> (odesseus), Key in GX10-<code>authorized_keys</code></td></tr>
+    <tr><td>Öffentlich</td><td>Tunnel-Regel #47 in <code>/etc/cloudflared/config.yml</code> → <code>http://127.0.0.1:8702</code>; DNS: CNAME <code>qwen</code> → Tunnel (proxied)</td></tr>
+    <tr><td>Config-Backup</td><td><code>/etc/cloudflared/config.yml.bak-20261224-215308-qwen</code></td></tr>
+    <tr><td>Endpunkte</td><td><code>/login</code> · <code>/logout</code> (POST) · <code>/api/status</code> · <code>/healthz</code> (offen, nur <code>{ok:true}</code>)</td></tr>
+    <tr><td>Log-Proxy (GX10)</td><td>Dienst <code>qwen-logproxy.service</code>, Code <code>~/qwen-logproxy/proxy.mjs</code>, lauscht <code>127.0.0.1:8002</code> → vLLM <code>127.0.0.1:8001</code>. Tailscale Serve zeigt seit 24.12.2026 auf 8002. Mitschnitt nur POST <code>/v1/messages</code> + <code>/v1/chat/completions</code>: letzte User-Nachricht + Antwort, je 400 Zeichen, in <code>conversations.jsonl</code> (Rotation: 2 MB, .1–.4). <b>Fail-Open</b>: jeder Fehler im Logging-Pfad lässt den Traffic durch.</td></tr>
+    <tr><td>Rollback Proxy</td><td>Auf GX10: <code>sudo tailscale serve --bg --https=443 http://127.0.0.1:8001</code> (Serve zurück direkt auf vLLM); <code>sudo systemctl disable --now qwen-logproxy</code> deaktiviert ihn ganz.</td></tr>
+  </table>
+  <div class="panel"><h3>Neustart &amp; Änderung einspielen</h3>
+    <p>Code: <code>scp gate.mjs odesseus:~/qwen-monitor/</code> dann <code>sudo systemctl restart qwen-monitor</code>. Kein Tunnel-Restart nötig (Regel bleibt). Passwortwechsel: Hash-Datei via <code>safe-admin</code>-Pipeline neu erzeugen, dann Neustart.</p></div>
+  <div class="panel"><h3>Sicherheit</h3>
+    <ul>
+      <li>Nur scrypt-Hash auf dem Server, kein Klartext-Passwort; Secret ≥ 32 Bytes, Fail-Closed ohne Konfiguration.</li>
+      <li>Keine Passwörter oder Schlüssel in Code, Logs, Git oder diesem Handbuch.</li>
+      <li>Härtung: <code>NoNewPrivileges</code>, <code>ProtectSystem=full</code>, <code>PrivateTmp</code>, statische Dateien mit Security-Headern.</li>
+    </ul></div>
+  <p class="dim" style="margin-top:3mm">Geprüft 24.12.2026: Negativtests, Positive-Login lokal + öffentlich, Sampler-Daten, Bestandsdienste nach Tunnel-Restart, Log-Proxy (Throughput, Stream/SSE, fail-open), Konversations-Feed End-to-End (25 Einträge).</p>
+  <div class="pageno">08 / 08</div>
+  <div class="footer-src">QWEN 4.0 · OPERATIONSKONSOLE</div>
+</div>
+
+</body>
+</html>

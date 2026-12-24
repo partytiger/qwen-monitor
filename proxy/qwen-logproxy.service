@@ -1,0 +1,17 @@
+[Unit]
+Description=Qwen Log-Proxy (fail-open, Auszüge -> conversations.jsonl)
+After=network-online.target
+
+[Service]
+Type=simple
+User=raumkommander
+ExecStart=/usr/bin/node /home/raumkommander/qwen-logproxy/proxy.mjs
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=read-only
+ReadWritePaths=/home/raumkommander/qwen-logproxy
+
+[Install]
+WantedBy=multi-user.target

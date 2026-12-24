@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>QWEN 4.0 · Operationskonsole</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="scanlines" aria-hidden="true"></div>
+
+<header>
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 34 34" width="34" height="34">
+        <rect x="4.5" y="7.5" width="25" height="19" rx="3.5" fill="rgba(0, 157, 179, 0.06)" stroke="#009db3" stroke-width="1.2"/>
+        <line x1="8.5" y1="12.5" x2="17" y2="12.5" stroke="#009db3" stroke-width="1" opacity="0.7"/>
+        <line x1="8.5" y1="15.5" x2="17" y2="15.5" stroke="#009db3" stroke-width="1" opacity="0.45"/>
+        <line x1="8.5" y1="18.5" x2="17" y2="18.5" stroke="#009db3" stroke-width="1" opacity="0.3"/>
+        <line x1="8.5" y1="22" x2="14.5" y2="22" stroke="#e8c37a" stroke-width="1" opacity="0.8"/>
+        <circle cx="24.5" cy="22" r="1.8" fill="#e8c37a"/>
+      </svg>
+    </span>
+    <div>
+      <h1>QWEN&nbsp;4.0 <span class="gold">·</span> Operationskonsole</h1>
+      <p class="sub">ASUS Ascent GX10 <span class="sep">/</span> <span id="model-name">…</span></p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span id="live" class="pill"><span class="led"></span><span id="live-text">VERBINDE…</span></span>
+    <span id="clock" class="clock" aria-label="Uhrzeit">--:--:--</span>
+    <a class="ghost pdf-link" href="/handbuch.pdf" download aria-label="Handbuch als PDF herunterladen">PDF-Handbuch</a>
+    <form method="post" action="/logout" class="logout-form"><button class="ghost" type="submit">Abmelden</button></form>
+  </div>
+</header>
+
+<main>
+  <section class="hero-row" aria-label="Kernwerte">
+    <div class="hero panel">
+      <p class="label">Ram frei</p>
+      <p class="hero-number"><span id="ram-free">–</span><span class="unit">GB</span></p>
+      <p class="hero-sub" id="ram-sub">von – GB · verfügbar</p>
+      <div class="ram-bar"><div id="ram-fill"></div></div>
+    </div>
+    <div class="kpis">
+      <div class="panel kpi"><p class="label">Aktive Anfragen</p><p class="value"><span id="kpi-running">–</span><span class="of" id="kpi-waiting"></span></p><p class="hint" id="kpi-waiting-hint">wartend –</p></div>
+      <div class="panel kpi"><p class="label">Ausgabe</p><p class="value"><span id="kpi-gen">–</span><span class="unit sm">tok/s</span></p><p class="hint" id="kpi-prompt-hint">Eingabe – tok/s</p></div>
+      <div class="panel kpi"><p class="label">KV-Cache</p><p class="value"><span id="kpi-kv">–</span><span class="unit sm">%</span></p><p class="hint">GPU-Kontextspeicher</p></div>
+      <div class="panel kpi"><p class="label">GPU</p><p class="value"><span id="kpi-gpu">–</span><span class="unit sm">%</span></p><p class="hint" id="kpi-temp-hint">– °C</p></div>
+    </div>
+  </section>
+
+  <section class="chart-row" aria-label="Verläufe">
+    <div class="panel chart-panel">
+      <div class="chart-head"><h2>Ausgabe · Tokens/s</h2><span class="endlabel cyan" id="lbl-gen">–</span></div>
+      <div class="chart-wrap" id="chart-gen"></div>
+    </div>
+    <div class="panel chart-panel">
+      <div class="chart-head"><h2>RAM verfügbar · GB</h2><span class="endlabel magenta" id="lbl-ram">–</span></div>
+      <div class="chart-wrap" id="chart-ram"></div>
+    </div>
+  </section>
+
+  <section class="cols">
+    <div class="panel">
+      <div class="panel-head"><h2>Clients im Tailnet</h2><span class="hint" id="clients-hint"></span></div>
+      <ul id="clients" class="list"></ul>
+      <p class="note">Wer gerade eine Anfrage stellt, ist an der Aktiven-Anfragen-Zahl erkennbar; der Tailnet-Client listet die erreichbaren Rechner mit Their IP.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Letzte API-Aufrufe</h2><span class="hint" id="req-hint">Qwen4-Container</span></div>
+      <ul id="requests" class="list feed"></ul>
+    </div>
+  </section>
+
+  <section class="panel conversations" aria-label="Konversationen">
+    <div class="panel-head"><h2>Letzte Konversationen</h2><span class="hint" id="conv-hint">Log-Proxy · Auszüge je 400 Zeichen</span></div>
+    <ul id="conversations" class="conv-list"></ul>
+    <p class="note">Eingezeichnet über den Log-Proxy auf der GX10: nur die letzte User-Nachricht und die Modellantwort, je 400 Zeichen gekürzt. Systemeinstellungen und vollständige Verläufe werden nicht gespeichert.</p>
+  </section>
+
+  <section class="panel system" aria-label="Systemdaten">
+    <div class="sys-item"><p class="label">Dienst</p><p class="value sm" id="sys-container">–</p></div>
+    <div class="sys-item"><p class="label">Status</p><p class="value sm" id="sys-status">–</p></div>
+    <div class="sys-item"><p class="label">Last (1/5/15 min)</p><p class="value sm" id="sys-load">–</p></div>
+    <div class="sys-item"><p class="label">Modell-Kontext</p><p class="value sm" id="sys-ctx">–</p></div>
+    <div class="sys-item"><p class="label">Sammler</p><p class="value sm" id="sys-collector">–</p></div>
+    <div class="sys-item"><p class="label">Stand</p><p class="value sm" id="sys-age">–</p></div>
+  </section>
+</main>
+
+<div id="tooltip" class="tooltip" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
