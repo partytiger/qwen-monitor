@@ -1,0 +1,19 @@
+[Unit]
+Description=Qwen-Monitor: Operationskonsole fuer ein lokales Qwen-4-Modell (vLLM)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USER@
+EnvironmentFile=@HOME@/.config/qwen-monitor/gate.env
+ExecStart=@NODE@ @DIR@/gate.mjs
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=read-only
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

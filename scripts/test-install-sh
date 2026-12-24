@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Trockenlauf-Test fuer install.sh (stdout in Datei statt /dev/null-Umleitung)
+cd "$(dirname "$0")/.."
+printf 'testnutzer\ntestpw123\ntestpw123\n' | bash install.sh --dry-run \
+  --vllm-url http://127.0.0.1:8001 \
+  --ssh-target test@gpu.example.com \
+  --ssh-key "$HOME/.ssh/test_ed25519" \
+  --dir /tmp/qm-dryrun > /tmp/qm-dryrun-out.txt 2>&1
+echo "EXIT=$?"
+cat /tmp/qm-dryrun-out.txt
